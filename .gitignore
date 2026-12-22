@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+build/
+.vite/
+.cache/
+coverage/
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and dumps
+data/db/
+mongo-data/
+dump/
+*.wt
+*.bson
+
+# Browser test artifacts
+e2e-artifacts/
+screenshots/
+test-results/
+playwright-report/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
