@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema(
       bio: { type: String, trim: true, default: '', maxlength: 500 },
     },
 
+    // Daily study-time goals. A new entry is added when the goal changes, so
+    // earlier days are still compared with the goal they had. Empty minutes: no goal.
+    studyGoals: [{ _id: false, from: { type: String, required: true }, minutes: { type: Number, default: null } }],
+
     // Everyone starts from zero. Phase 6 adds the rules that change these values.
     gamification: {
       xp: { type: Number, default: 0, min: 0 },

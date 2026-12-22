@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { readApiError } from '../services/api.js';
 import Button from './Button.jsx';
 
-// Finishes an item in one click. `label` includes the item's name for screen readers.
-export default function MarkDoneButton({ children, label, save, onChange, onError }) {
+// Finishes an item in one click, or undoes that with another icon. `label` includes the item's name for screen readers.
+export default function MarkDoneButton({ children, icon: Icon = Check, label, save, onChange, onError }) {
   const [loading, setLoading] = useState(false);
 
   async function handleClick() {
@@ -20,7 +20,7 @@ export default function MarkDoneButton({ children, label, save, onChange, onErro
 
   return (
     <Button variant="secondary" loading={loading} onClick={handleClick} aria-label={label}>
-      {!loading && <Check className="size-4" aria-hidden="true" />}
+      {!loading && <Icon className="size-4" aria-hidden="true" />}
       {children}
     </Button>
   );

@@ -1,10 +1,11 @@
 import {
-  CalendarDays, ClipboardList, CodeXml, Flame, GitBranch, Hourglass, ListChecks, Target,
+  CalendarDays, ClipboardList, CodeXml, Flame, GitBranch, Hourglass,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import Card from '../components/Card.jsx';
 import { CardLink, ItemList, Stat } from '../components/DashboardParts.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import HabitSummary from '../components/habits/HabitSummary.jsx';
 import LearningSummary from '../components/LearningSummary.jsx';
 import { LoadError, Loading } from '../components/LoadState.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -27,9 +28,15 @@ export default function DashboardPage() {
       <div className="space-y-5">
         {error && <LoadError error={error} onRetry={reload} />}
         {!data && !error && <Loading label="Loading your dashboard" />}
+        {data && (
+          <div className="grid gap-5 lg:grid-cols-3">
+            <HabitSummary habits={data.habits} />
+            <ProgressCard gamification={user.gamification} streaks={data.habits.streaks} />
+          </div>
+        )}
         {data && <PlacementSummary summary={data} />}
         {data && <LearningSummary learning={data.learning} revision={data.revision} />}
-        <PersonalProgress gamification={user.gamification} />
+        <CodingCard />
       </div>
     </>
   );
@@ -85,43 +92,39 @@ function PlacementSummary({ summary }) {
   );
 }
 
-// XP, level and streak come from the account. The other sections stay
-// empty until their module is built and has real data.
-function PersonalProgress({ gamification }) {
-  const { xp, level, currentStreak } = gamification;
-
+// The streak comes from completed habits. XP and level come from the account
+// and stay at their starting values until Phase 6 adds the rules for them.
+function ProgressCard({ gamification, streaks }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <Card title="Habits and goals" className="lg:col-span-2">
-        <div className="space-y-5">
-          <EmptyState icon={ListChecks} title="No habits yet">Your daily habits will be listed here, ready to tick off.</EmptyState>
-          <EmptyState icon={Target} title="No weekly goals set">You will choose your own targets for the week.</EmptyState>
+    <Card title="Your progress" action={<CardLink to="/habits/progress">See progress</CardLink>}>
+      <div className="flex items-center gap-3.5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-streak-50 text-streak-700">
+          <Flame className="size-6" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-2xl leading-tight font-bold tabular-nums">{streaks.current} {streaks.current === 1 ? 'day' : 'days'}</p>
+          <p className="text-sm text-muted">Current streak</p>
         </div>
-      </Card>
+      </div>
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-5">
+        <Stat label="Longest streak" value={streaks.longest} />
+        <Stat label="Active days" value={streaks.activeDays} />
+        <Stat label="Level" value={gamification.level} />
+        <Stat label="Total XP" value={gamification.xp} />
+      </dl>
+    </Card>
+  );
+}
 
-      <Card title="Your progress" action={<CardLink to="/progress">My Progress</CardLink>}>
-        <div className="flex items-center gap-3.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-streak-50 text-streak-700">
-            <Flame className="size-6" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-2xl leading-tight font-bold tabular-nums">{currentStreak} {currentStreak === 1 ? 'day' : 'days'}</p>
-            <p className="text-sm text-muted">Current streak</p>
-          </div>
-        </div>
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
-          <Stat label="Level" value={level} />
-          <Stat label="Total XP" value={xp} />
-        </dl>
-      </Card>
-
-      <Card title="Coding" className="lg:col-span-3">
-        <div className="grid gap-5 md:grid-cols-2">
-          <EmptyState icon={GitBranch} title="GitHub not connected">Optional. Everything else works without it.</EmptyState>
-          <EmptyState icon={CodeXml} title="No LeetCode progress">Your solved problem counts.</EmptyState>
-        </div>
-      </Card>
-    </div>
+// Empty until Phase 5 connects these.
+function CodingCard() {
+  return (
+    <Card title="Coding">
+      <div className="grid gap-5 md:grid-cols-2">
+        <EmptyState icon={GitBranch} title="GitHub not connected">Optional. Everything else works without it.</EmptyState>
+        <EmptyState icon={CodeXml} title="No LeetCode progress">Your solved problem counts.</EmptyState>
+      </div>
+    </Card>
   );
 }
 

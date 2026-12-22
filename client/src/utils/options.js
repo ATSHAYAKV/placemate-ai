@@ -6,6 +6,11 @@ export const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'];
 export const RESOURCE_STATUSES = ['Not Started', 'In Progress', 'Completed'];
 export const PRIORITIES = ['Low', 'Medium', 'High'];
 export const REVISION_STATUSES = ['Not Started', 'Learning', 'Revised'];
+// Suggestions only: any other category can be typed in.
+export const HABIT_CATEGORIES = [
+  'DSA & Problem Solving', 'Programming Languages', 'Core Subjects', 'Aptitude', 'Full Stack Development', 'Projects',
+  'UI/UX Design', 'Communication & English', 'Other',
+];
 export const STATUSES = ['Applied', 'Assessment', 'Interview', 'Selected', 'Rejected', 'Withdrawn'];
 
 // Skills and roles are typed as one line: "Java, SQL" becomes ['Java', 'SQL'].

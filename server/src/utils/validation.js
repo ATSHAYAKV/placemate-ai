@@ -85,6 +85,19 @@ export class FormReader {
     return year;
   }
 
+  // A whole number. Empty becomes null, unless it is required.
+  wholeNumber(name, { label, min, max, required = false }) {
+    const value = this.body[name];
+    if (value === undefined || value === null || value === '') {
+      return required ? this.fail(name, `${label} is required.`, null) : null;
+    }
+    const number = typeof value === 'string' || typeof value === 'number' ? Number(value) : NaN;
+    if (!Number.isInteger(number) || number < min || number > max) {
+      return this.fail(name, `${label} must be a whole number from ${min} to ${max}.`, null);
+    }
+    return number;
+  }
+
   // A list of short texts, such as skills. Blanks and repeats are removed.
   list(name, { label, maxItems = 30, maxLength = 60 }) {
     const value = this.body[name] ?? [];

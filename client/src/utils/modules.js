@@ -54,13 +54,6 @@ export const modules = [
     path: '/habits',
     label: 'Habit Tracker',
     icon: ListChecks,
-    phase: 4,
-    description: 'Build the small daily routines that add up.',
-    features: [
-      'Create daily or weekly habits',
-      'Mark a habit complete in one click',
-      'See your streaks and weekly completion',
-    ],
   },
   {
     path: '/revision',

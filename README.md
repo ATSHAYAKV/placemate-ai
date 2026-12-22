@@ -3,13 +3,15 @@
 A personal placement and productivity companion for students. It will bring job opportunities, applications,
 learning resources, habits, revision and coding progress into one place.
 
-**Status: Phase 3 (Learning and revision).** These work: accounts, profile editing, opportunities, the application
-tracker, the Learning Library, the Revision Planner, and a dashboard with real data from all of them. The other modules
+**Status: Phase 4 (Habits and daily progress).** These work: accounts, profile editing, opportunities, the application
+tracker, the Learning Library, the Revision Planner, the Habit Tracker, and a dashboard with real data from all of them. The other modules
 are placeholders that say which phase they belong to.
 
 - **Learning Library:** save links to videos, articles, documentation, tutorials and courses. Only the link is stored,
   never the content.
 - **Revision Planner:** give a topic a date, see what is upcoming or overdue, reschedule it, and mark it as revised.
+- **Habit Tracker:** complete daily habits in one click or log the time spent, set a daily study goal, and see streaks,
+  weekly progress and a calendar. Earlier dates can be corrected; future dates cannot be filled in.
 
 ## Requirements
 
@@ -35,8 +37,8 @@ Copy `.env.example` to `.env` in the project root (skip this if you already have
 
 With Atlas, also add your IP address under **Network Access**.
 
-Phases 2 and 3 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
-`resources`, `revisions`) and its indexes when the server starts.
+Phases 2 to 4 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
+`resources`, `revisions`, `habits`, `habitrecords`) and its indexes when the server starts.
 
 ## Run
 
@@ -87,7 +89,16 @@ Set `TEST_MONGODB_URI` (without a database name) to use a different MongoDB serv
 | GET, PUT, DELETE | `/api/v1/revisions/:id` | Yes | View, replace or delete one |
 | PATCH | `/api/v1/revisions/:id/status` | Yes | `{ "status": "Revised", "today": "YYYY-MM-DD" }` |
 | PATCH | `/api/v1/revisions/:id/date` | Yes | Reschedule a pending topic: `{ "revisionDate": "YYYY-MM-DD" }` |
-| GET | `/api/v1/dashboard?today=YYYY-MM-DD` | Yes | Placement, learning and revision totals and lists |
+| GET, POST | `/api/v1/habits` | Yes | List your habits, or add one |
+| GET, PUT, DELETE | `/api/v1/habits/:id` | Yes | View, replace or delete one |
+| PATCH | `/api/v1/habits/:id/status` | Yes | `{ "status": "Archived" }` or `"Active"` |
+| PUT, DELETE | `/api/v1/habits/:id/records/:date` | Yes | Save or remove the entry for one habit on one date |
+| PUT | `/api/v1/habits/goal` | Yes | Daily study goal: `{ "minutes": 240 }`. Empty removes it |
+| GET | `/api/v1/habits/day/:date` | Yes | Every habit on that date, with its entry and the day's totals |
+| GET | `/api/v1/habits/week/:date` | Yes | The week (Monday to Sunday) containing that date |
+| GET | `/api/v1/habits/month/:month` | Yes | Totals for each day of a month, such as `2026-12` |
+| GET | `/api/v1/habits/stats` | Yes | Streaks, active days and this week's consistency |
+| GET | `/api/v1/dashboard?today=YYYY-MM-DD` | Yes | Placement, learning, revision and habit totals and lists |
 
 Send the token as `Authorization: Bearer <token>`. Errors look like
 `{ "error": { "message": "...", "fields": { "email": "..." } } }`.
@@ -106,8 +117,11 @@ Send the token as `Authorization: Bearer <token>`. Errors look like
 - Revision: `topic` and `revisionDate` (required), `subject`, `description`, `priority` (Low, Medium, High), `status`
   (Not Started, Learning, Revised), `completedOn`
 
-`today` is the user's own date. Send it when something is completed, so the right day is recorded. Without it, the server
-uses the current UTC date.
+- Habit: `name`, `category` (any text) and `dailyTarget` in minutes (all required), `description`
+- Habit entry: `completed`, `minutes`, `note`. At least one must be filled in.
+
+`today` is the user's own date (`YYYY-MM-DD`). Send it in the body when something is saved, and as `?today=` when reading
+habits, so the right day is used. Without it, the server uses the current UTC date.
 
 **List filters.** Every list takes `page` and `limit` (up to 100). All except revisions take `search`.
 
@@ -123,6 +137,14 @@ uses the current UTC date.
 - One application per opportunity: a second one returns 409. A unique database index enforces this. Applications without a
   related opportunity are not limited.
 - A topic is overdue when its date has passed and it is not revised. A topic due today counts as upcoming.
+- One entry per habit per date. Saving again updates it, and a unique database index enforces it.
+- Entries keep the habit's name, category and target from that day. Editing a habit changes today's entry but not earlier
+  ones, and deleting a habit keeps its entries.
+- A day is active when at least one habit was completed. The current streak counts back from today, or from yesterday if
+  nothing is completed yet today.
+- A habit is missed when it was expected and not completed on a day that is over. Days before it was created, or while it
+  was archived, are never missed.
+- A study goal applies from the day it is set. Earlier days keep the goal they had.
 - The completion date is set when a resource is completed or a topic is revised, and cleared if it is reopened.
 - Deleting an opportunity keeps its application, which has its own copy of the company and role.
 
@@ -149,7 +171,7 @@ server/src/
   services/     The actual logic: one file per module
   middleware/   Login check, rate limit, error handling
   models/       Mongoose models
-  utils/        Validation, list filters and ApiError
+  utils/        Validation, list filters, calendar and streak maths, ApiError
 ```
 
 A request goes: route, then middleware, then controller, then service, then model.

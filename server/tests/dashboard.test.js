@@ -17,7 +17,9 @@ const empty = {
 };
 
 test('a new user has an empty dashboard', async () => {
-  assert.deepEqual((await asUser('GET', '/dashboard')).body, empty);
+  const { habits, ...body } = (await asUser('GET', '/dashboard')).body;
+  assert.deepEqual(body, empty);
+  assert.deepEqual([habits.activeHabits, habits.weekMinutes, habits.streaks.current], [0, 0, 0]);
 });
 
 test('the dashboard shows real totals, deadlines, interviews and activity', async () => {
@@ -72,6 +74,8 @@ test('the dashboard shows real learning and revision data', async () => {
 });
 
 test('the dashboard never includes other users, and needs a login', async () => {
-  assert.deepEqual((await asOther('GET', '/dashboard?today=2026-06-15')).body, empty);
+  const { habits, ...body } = (await asOther('GET', '/dashboard?today=2026-06-15')).body;
+  assert.deepEqual(body, empty);
+  assert.equal(habits.activeHabits, 0);
   assert.equal((await api.request('GET', '/dashboard')).status, 401);
 });
