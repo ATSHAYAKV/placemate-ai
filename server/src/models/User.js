@@ -23,7 +23,7 @@ const userSchema = new mongoose.Schema(
     // earlier days are still compared with the goal they had. Empty minutes: no goal.
     studyGoals: [{ _id: false, from: { type: String, required: true }, minutes: { type: Number, default: null } }],
 
-    // Everyone starts from zero. Phase 6 adds the rules that change these values.
+    // Not used or shown: gamification was replaced by interview preparation. Kept so existing accounts stay as they are.
     gamification: {
       xp: { type: Number, default: 0, min: 0 },
       level: { type: Number, default: 1, min: 1 },

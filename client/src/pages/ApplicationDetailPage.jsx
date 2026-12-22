@@ -6,6 +6,7 @@ import { ButtonLink } from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
 import DeleteButton from '../components/DeleteButton.jsx';
 import Details from '../components/Details.jsx';
+import PrepCard from '../components/interview/PrepCard.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { LoadError, Loading } from '../components/LoadState.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -15,7 +16,7 @@ import { useFetch } from '../hooks/useFetch.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { deleteApplication, fetchApplication, updateStatus } from '../services/applicationService.js';
 import { formatDate, formatDay } from '../utils/dates.js';
-import { STATUSES } from '../utils/options.js';
+import { IN_PROGRESS_STATUSES, STATUSES } from '../utils/options.js';
 
 export default function ApplicationDetailPage() {
   const { id } = useParams();
@@ -34,6 +35,7 @@ export default function ApplicationDetailPage() {
   if (!application) return <Loading label="Loading application" />;
 
   const { opportunity } = application;
+  const showPrep = IN_PROGRESS_STATUSES.includes(application.status) || application.prepItems.length > 0;
   return (
     <>
       {back}
@@ -59,6 +61,7 @@ export default function ApplicationDetailPage() {
               )],
             ]} />
           </Card>
+          {showPrep && <PrepCard application={application} onChange={setData} />}
           <Card title="Notes">
             <p className={`text-sm leading-relaxed break-words whitespace-pre-wrap ${application.notes ? '' : 'text-muted'}`}>
               {application.notes || 'Not added'}

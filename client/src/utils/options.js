@@ -13,6 +13,20 @@ export const HABIT_CATEGORIES = [
 ];
 export const STATUSES = ['Applied', 'Assessment', 'Interview', 'Selected', 'Rejected', 'Withdrawn'];
 
+export const IN_PROGRESS_STATUSES = ['Applied', 'Assessment', 'Interview'];
+
+// Added to an interview checklist in one click, then free to change.
+export const SUGGESTED_PREP = [
+  'Research the company', 'Read the job description again', 'Revise the core topics', 'Prepare your introduction',
+  'Prepare questions to ask them',
+];
+
+export const HR_QUESTIONS = [
+  'Tell me about yourself', 'Why do you want to join us?', 'What are your strengths?', 'What is a weakness you are working on?',
+  'Tell me about a challenge you faced', 'Tell me about a time you worked in a team', 'Explain a project you are proud of',
+  'Where do you see yourself in a few years?',
+];
+
 // Skills and roles are typed as one line: "Java, SQL" becomes ['Java', 'SQL'].
 export const splitList = (text) => text.split(',').map((item) => item.trim()).filter(Boolean);
 export const joinList = (items) => items.join(', ');

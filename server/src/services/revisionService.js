@@ -3,6 +3,8 @@ import { ApiError } from '../utils/ApiError.js';
 import { buildExactMatch, findPage, listUsedValues, readChoice } from '../utils/listQuery.js';
 import { FormReader, readToday } from '../utils/validation.js';
 
+const MAX_BULK_TOPICS = 10;
+
 const notFound = () => new ApiError(404, 'We could not find that revision topic.');
 
 function readRevision(body) {
@@ -77,6 +79,7 @@ export async function listRevisions(userId, query) {
 }
 
 export const listSubjects = (userId) => listUsedValues(Revision, userId, 'subject');
+export const listTopicNames = (userId) => listUsedValues(Revision, userId, 'topic');
 
 export async function getRevision(userId, id) {
   return toPublic((await findOwn(userId, id)).toObject());
@@ -84,10 +87,42 @@ export async function getRevision(userId, id) {
 
 export async function createRevision(userId, body) {
   const { status, completedOn, ...values } = readRevision(body);
+  if (status !== 'Revised' && (await isWaiting(userId, values))) {
+    throw new ApiError(409, 'This topic is already waiting in your planner.', { topic: 'Already in your planner for this subject.' });
+  }
+
   const revision = new Revision({ ...values, user: userId });
   changeStatus(revision, status, { completedOn, today: body.today });
   await revision.save();
   return toPublic(revision.toObject());
+}
+
+// A topic that was revised before may be added again, to go over it once more.
+async function isWaiting(userId, { topic, subject }) {
+  return Revision.exists({
+    user: userId,
+    status: { $ne: 'Revised' },
+    ...buildExactMatch(topic, 'topic'),
+    ...(subject ? buildExactMatch(subject, 'subject') : { subject: '' }),
+  });
+}
+
+// Adds several topics of one subject with the same date: all of them, or none if something is invalid.
+// Topics that are already in the planner, under any subject, are skipped.
+export async function createRevisions(userId, body) {
+  const form = new FormReader(body);
+  const subject = form.text('subject', { label: 'Subject', required: true, max: 60 });
+  const topics = form.list('topics', { label: 'Topics', maxItems: MAX_BULK_TOPICS, maxLength: 160 });
+  const revisionDate = form.date('revisionDate', { label: 'Revision date', required: true });
+  if (topics.length === 0 && !form.fields.topics) form.fail('topics', 'Choose at least one topic.');
+  form.throwIfInvalid();
+
+  const existing = new Set((await listTopicNames(userId)).map((name) => name.toLowerCase()));
+  const isNew = (topic) => !existing.has(topic.toLowerCase());
+  const created = await Revision.insertMany(
+    topics.filter(isNew).map((topic) => ({ user: userId, topic, subject, revisionDate, priority: 'Medium', status: 'Not Started' }))
+  );
+  return { items: created.map((revision) => toPublic(revision.toObject())), skipped: topics.filter((topic) => !isNew(topic)) };
 }
 
 export async function updateRevision(userId, id, body) {

@@ -8,6 +8,14 @@ export async function subjects(req, res) {
   res.json({ items: await revisions.listSubjects(req.user._id) });
 }
 
+export async function topics(req, res) {
+  res.json({ items: await revisions.listTopicNames(req.user._id) });
+}
+
+export async function createMany(req, res) {
+  res.status(201).json(await revisions.createRevisions(req.user._id, req.body));
+}
+
 export async function getOne(req, res) {
   res.json({ revision: await revisions.getRevision(req.user._id, req.params.id) });
 }

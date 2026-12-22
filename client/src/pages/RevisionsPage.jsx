@@ -1,6 +1,7 @@
 import { CalendarClock, Pencil, Plus, SearchX } from 'lucide-react';
 import Button, { ButtonLink } from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
+import CommonTopicsButton from '../components/interview/CommonTopicsButton.jsx';
 import DeleteButton from '../components/DeleteButton.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterButton from '../components/FilterButton.jsx';
@@ -51,6 +52,7 @@ export default function RevisionsPage() {
   return (
     <>
       <PageHeader title="Revision Planner" description="What to revise, and when.">
+        <CommonTopicsButton onChange={handleChange} />
         <ButtonLink to="/revision/new"><Plus className="size-4" aria-hidden="true" />Add topic</ButtonLink>
       </PageHeader>
 

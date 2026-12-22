@@ -10,22 +10,19 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import HabitFormPage from './pages/HabitFormPage.jsx';
 import HabitProgressPage from './pages/HabitProgressPage.jsx';
 import HabitsPage from './pages/HabitsPage.jsx';
+import InterviewPage from './pages/InterviewPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ManageHabitsPage from './pages/ManageHabitsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import OpportunitiesPage from './pages/OpportunitiesPage.jsx';
 import OpportunityDetailPage from './pages/OpportunityDetailPage.jsx';
 import OpportunityFormPage from './pages/OpportunityFormPage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ResourceFormPage from './pages/ResourceFormPage.jsx';
 import ResourcesPage from './pages/ResourcesPage.jsx';
 import RevisionFormPage from './pages/RevisionFormPage.jsx';
 import RevisionsPage from './pages/RevisionsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
-import { modules } from './utils/modules.js';
-
-const plannedModules = modules.filter((module) => module.phase);
 
 export default function App() {
   return (
@@ -68,10 +65,7 @@ export default function App() {
           <Route path="/habits/new" element={<HabitFormPage key="new" />} />
           <Route path="/habits/:id/edit" element={<HabitFormPage key="edit" />} />
 
-          {/* As each phase is built, replace its placeholder with a real page. */}
-          {plannedModules.map((module) => (
-            <Route key={module.path} path={module.path} element={<PlaceholderPage module={module} />} />
-          ))}
+          <Route path="/interview" element={<InterviewPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

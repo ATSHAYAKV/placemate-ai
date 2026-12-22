@@ -3,9 +3,9 @@
 A personal placement and productivity companion for students. It will bring job opportunities, applications,
 learning resources, habits, revision and coding progress into one place.
 
-**Status: Phase 5 (Coding progress).** These work: accounts, profile editing, opportunities, the application
-tracker, the Learning Library, the Revision Planner, the Habit Tracker, Coding Progress, and a dashboard with real data from all of
-them. My Progress is a placeholder until Phase 6.
+**Status: Phase 6 (Interview preparation).** These work: accounts, profile editing, opportunities, the application
+tracker, the Learning Library, the Revision Planner, the Habit Tracker, Coding Progress, Interview Prep, and a dashboard
+with real data.
 
 - **Learning Library:** save links to videos, articles, documentation, tutorials and courses. Only the link is stored,
   never the content.
@@ -14,6 +14,8 @@ them. My Progress is a placeholder until Phase 6.
   weekly progress and a calendar. Earlier dates can be corrected; future dates cannot be filled in.
 - **Coding Progress:** your own GitHub repositories and recent public activity, and your LeetCode solved counts. See
   [Coding Progress](#coding-progress).
+- **Interview Prep:** a checklist on each application, common technical topics to add to the Revision Planner, and one page
+  with your upcoming interviews and your reusable answers to HR questions.
 
 ## Requirements
 
@@ -39,8 +41,9 @@ Copy `.env.example` to `.env` in the project root (skip this if you already have
 
 With Atlas, also add your IP address under **Network Access**.
 
-Phases 2 to 5 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
-`resources`, `revisions`, `habits`, `habitrecords`, `codingprofiles`) and its indexes when the server starts.
+Phases 2 to 6 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
+`resources`, `revisions`, `habits`, `habitrecords`, `codingprofiles`,
+`interviewanswers`) and its indexes when the server starts.
 
 ## Run
 
@@ -80,6 +83,8 @@ Set `TEST_MONGODB_URI` (without a database name) to use a different MongoDB serv
 | POST | `/api/v1/applications` | Yes | Add one |
 | GET, PUT, DELETE | `/api/v1/applications/:id` | Yes | View, replace or delete one |
 | PATCH | `/api/v1/applications/:id/status` | Yes | `{ "status": "Interview" }` |
+| POST | `/api/v1/applications/:id/prep` | Yes | Add to its interview checklist: `{ "items": ["Research the company"] }` |
+| PATCH, DELETE | `/api/v1/applications/:id/prep/:itemId` | Yes | Tick an item, `{ "done": true }`, or remove it |
 | GET | `/api/v1/resources` | Yes | List your learning resources, with search, filters and sorting |
 | POST | `/api/v1/resources` | Yes | Add one |
 | GET | `/api/v1/resources/topics` | Yes | The topics you have used |
@@ -87,7 +92,9 @@ Set `TEST_MONGODB_URI` (without a database name) to use a different MongoDB serv
 | PATCH | `/api/v1/resources/:id/status` | Yes | `{ "status": "Completed", "today": "YYYY-MM-DD" }` |
 | GET | `/api/v1/revisions` | Yes | List your revision topics, with a count for each view |
 | POST | `/api/v1/revisions` | Yes | Add one |
+| POST | `/api/v1/revisions/bulk` | Yes | Add up to 10 at once: `subject`, `topics` (list), `revisionDate` |
 | GET | `/api/v1/revisions/subjects` | Yes | The subjects you have used |
+| GET | `/api/v1/revisions/topics` | Yes | The names of all your topics |
 | GET, PUT, DELETE | `/api/v1/revisions/:id` | Yes | View, replace or delete one |
 | PATCH | `/api/v1/revisions/:id/status` | Yes | `{ "status": "Revised", "today": "YYYY-MM-DD" }` |
 | PATCH | `/api/v1/revisions/:id/date` | Yes | Reschedule a pending topic: `{ "revisionDate": "YYYY-MM-DD" }` |
@@ -104,6 +111,9 @@ Set `TEST_MONGODB_URI` (without a database name) to use a different MongoDB serv
 | PUT, DELETE | `/api/v1/coding/github` | Yes | Save the profile and fetch its data, or remove it |
 | POST | `/api/v1/coding/github/refresh` | Yes | Fetch the GitHub data again |
 | PUT, DELETE | `/api/v1/coding/leetcode` | Yes | Save the profile and solved counts, or remove them |
+| GET | `/api/v1/interview-prep?today=YYYY-MM-DD` | Yes | Upcoming interviews with checklist counts, and your HR answers |
+| POST | `/api/v1/interview-prep/answers` | Yes | Add one |
+| PUT, DELETE | `/api/v1/interview-prep/answers/:id` | Yes | Replace or delete one |
 | GET | `/api/v1/dashboard?today=YYYY-MM-DD` | Yes | Placement, learning, revision, habit and coding totals and lists |
 
 Send the token as `Authorization: Bearer <token>`. Errors look like
@@ -126,6 +136,7 @@ Send the token as `Authorization: Bearer <token>`. Errors look like
 - Habit: `name`, `category` (any text) and `dailyTarget` in minutes (all required), `description`
 - Habit entry: `completed`, `minutes`, `note`. At least one must be filled in.
 - GitHub: `profile` (required), a username or profile link
+- HR answer: `question` (required, up to 200 characters), `answer` (up to 1,500)
 - LeetCode: `profile`, `easy`, `medium` and `hard` (all required)
 
 `today` is the user's own date (`YYYY-MM-DD`). Send it in the body when something is saved, and as `?today=` when reading
@@ -154,6 +165,10 @@ habits, so the right day is used. Without it, the server uses the current UTC da
   was archived, are never missed.
 - A study goal applies from the day it is set. Earlier days keep the goal they had.
 - The completion date is set when a resource is completed or a topic is revised, and cleared if it is reopened.
+- An interview checklist belongs to one application and has at most 15 items. Editing the application does not change it.
+- A topic that is still waiting to be revised cannot be added again for the same subject (409). Adding several topics at once
+  skips every topic already in the planner, and saves none if anything is invalid.
+- Each HR question is saved once per user, and at most 20 are kept.
 - Deleting an opportunity keeps its application, which has its own copy of the company and role.
 
 ## Coding Progress

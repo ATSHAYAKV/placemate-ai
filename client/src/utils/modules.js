@@ -5,10 +5,10 @@ import {
   ClipboardList,
   CodeXml,
   ListChecks,
-  TrendingUp,
+  MessagesSquare,
 } from 'lucide-react';
 
-// Every module in the sidebar. The ones with a `phase` are not built yet and show a placeholder page.
+// Every module in the sidebar.
 export const modules = [
   {
     path: '/opportunities',
@@ -41,15 +41,8 @@ export const modules = [
     icon: CalendarClock,
   },
   {
-    path: '/progress',
-    label: 'My Progress',
-    icon: TrendingUp,
-    phase: 6,
-    description: 'See how your consistent work adds up over time.',
-    features: [
-      'Earn XP for completed habits, revision and learning',
-      'Set your own weekly goals',
-      'Collect badges and review your activity history',
-    ],
+    path: '/interview',
+    label: 'Interview Prep',
+    icon: MessagesSquare,
   },
 ];

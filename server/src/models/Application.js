@@ -15,6 +15,8 @@ const applicationSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: 'Applied' },
     interviewDate: { type: String, default: null }, // 'YYYY-MM-DD'
     notes: { type: String, trim: true, default: '' },
+    // The interview checklist for this application. Empty until the user starts one.
+    prepItems: [{ text: { type: String, required: true, trim: true }, done: { type: Boolean, default: false } }],
     // One entry each time the status changes, oldest first.
     history: [
       {

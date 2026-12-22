@@ -32,7 +32,7 @@ export default function DashboardPage() {
         {data && (
           <div className="grid gap-5 lg:grid-cols-3">
             <HabitSummary habits={data.habits} />
-            <ProgressCard gamification={user.gamification} streaks={data.habits.streaks} />
+            <ProgressCard streaks={data.habits.streaks} />
           </div>
         )}
         {data && <PlacementSummary summary={data} />}
@@ -93,9 +93,8 @@ function PlacementSummary({ summary }) {
   );
 }
 
-// The streak comes from completed habits. XP and level come from the account
-// and stay at their starting values until Phase 6 adds the rules for them.
-function ProgressCard({ gamification, streaks }) {
+// Streaks come from completed habits.
+function ProgressCard({ streaks }) {
   return (
     <Card title="Your progress" action={<CardLink to="/habits/progress">See progress</CardLink>}>
       <div className="flex items-center gap-3.5">
@@ -110,8 +109,6 @@ function ProgressCard({ gamification, streaks }) {
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-5">
         <Stat label="Longest streak" value={streaks.longest} />
         <Stat label="Active days" value={streaks.activeDays} />
-        <Stat label="Level" value={gamification.level} />
-        <Stat label="Total XP" value={gamification.xp} />
       </dl>
     </Card>
   );

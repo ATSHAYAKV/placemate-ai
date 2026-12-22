@@ -7,7 +7,10 @@ export const revisionRoutes = Router();
 revisionRoutes.param('id', requireValidId);
 revisionRoutes.get('/', controller.list);
 revisionRoutes.post('/', controller.create);
-revisionRoutes.get('/subjects', controller.subjects); // must stay above /:id
+// These must stay above /:id
+revisionRoutes.get('/subjects', controller.subjects);
+revisionRoutes.get('/topics', controller.topics);
+revisionRoutes.post('/bulk', controller.createMany);
 revisionRoutes.get('/:id', controller.getOne);
 revisionRoutes.put('/:id', controller.update);
 revisionRoutes.patch('/:id/status', controller.changeStatus);
