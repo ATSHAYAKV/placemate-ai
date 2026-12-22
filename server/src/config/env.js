@@ -38,5 +38,7 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || '',
   jwtSecret: getJwtSecret(),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  // Only the automated tests change this, to use a stand-in for GitHub.
+  githubApiUrl: process.env.GITHUB_API_URL || 'https://api.github.com',
   allowRegistration: isRegistrationAllowed(),
 };

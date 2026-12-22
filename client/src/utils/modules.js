@@ -4,7 +4,6 @@ import {
   CalendarClock,
   ClipboardList,
   CodeXml,
-  GitBranch,
   ListChecks,
   TrendingUp,
 } from 'lucide-react';
@@ -27,28 +26,9 @@ export const modules = [
     icon: BookOpen,
   },
   {
-    path: '/github',
-    label: 'GitHub',
-    icon: GitBranch,
-    phase: 5,
-    description: 'Bring your repositories and coding activity into view.',
-    features: [
-      'Connect your GitHub account, only if you want to',
-      'See your public repositories and their languages',
-      'Disconnect at any time',
-    ],
-  },
-  {
-    path: '/leetcode',
-    label: 'LeetCode',
+    path: '/coding',
+    label: 'Coding Progress',
     icon: CodeXml,
-    phase: 5,
-    description: 'Keep a record of the problems you have solved.',
-    features: [
-      'Save your username and profile link',
-      'Record easy, medium and hard counts',
-      'Update your progress yourself whenever automatic data is unavailable',
-    ],
   },
   {
     path: '/habits',

@@ -5,6 +5,7 @@ import AuthLayout from './layouts/AuthLayout.jsx';
 import ApplicationDetailPage from './pages/ApplicationDetailPage.jsx';
 import ApplicationFormPage from './pages/ApplicationFormPage.jsx';
 import ApplicationsPage from './pages/ApplicationsPage.jsx';
+import CodingPage from './pages/CodingPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import HabitFormPage from './pages/HabitFormPage.jsx';
 import HabitProgressPage from './pages/HabitProgressPage.jsx';
@@ -58,6 +59,8 @@ export default function App() {
           <Route path="/revision" element={<RevisionsPage />} />
           <Route path="/revision/new" element={<RevisionFormPage key="new" />} />
           <Route path="/revision/:id/edit" element={<RevisionFormPage key="edit" />} />
+
+          <Route path="/coding" element={<CodingPage />} />
 
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/habits/progress" element={<HabitProgressPage />} />

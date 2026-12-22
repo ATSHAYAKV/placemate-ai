@@ -1,8 +1,9 @@
 import {
-  CalendarDays, ClipboardList, CodeXml, Flame, GitBranch, Hourglass,
+  CalendarDays, ClipboardList, Flame, Hourglass,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import Card from '../components/Card.jsx';
+import CodingSummary from '../components/coding/CodingSummary.jsx';
 import { CardLink, ItemList, Stat } from '../components/DashboardParts.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import HabitSummary from '../components/habits/HabitSummary.jsx';
@@ -36,7 +37,7 @@ export default function DashboardPage() {
         )}
         {data && <PlacementSummary summary={data} />}
         {data && <LearningSummary learning={data.learning} revision={data.revision} />}
-        <CodingCard />
+        {data && <CodingSummary coding={data.coding} />}
       </div>
     </>
   );
@@ -112,18 +113,6 @@ function ProgressCard({ gamification, streaks }) {
         <Stat label="Level" value={gamification.level} />
         <Stat label="Total XP" value={gamification.xp} />
       </dl>
-    </Card>
-  );
-}
-
-// Empty until Phase 5 connects these.
-function CodingCard() {
-  return (
-    <Card title="Coding">
-      <div className="grid gap-5 md:grid-cols-2">
-        <EmptyState icon={GitBranch} title="GitHub not connected">Optional. Everything else works without it.</EmptyState>
-        <EmptyState icon={CodeXml} title="No LeetCode progress">Your solved problem counts.</EmptyState>
-      </div>
     </Card>
   );
 }

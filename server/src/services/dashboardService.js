@@ -3,6 +3,7 @@ import { Opportunity } from '../models/Opportunity.js';
 import { Resource } from '../models/Resource.js';
 import { Revision } from '../models/Revision.js';
 import { readToday } from '../utils/validation.js';
+import { getCodingSummary } from './codingService.js';
 import { getHabitSummary } from './habitProgressService.js';
 
 const LIST_SIZE = 5;
@@ -10,13 +11,14 @@ const LIST_SIZE = 5;
 export async function getDashboardSummary(user, query) {
   const userId = user._id;
   const today = readToday(query.today);
-  const [placement, learning, revision, habits] = await Promise.all([
+  const [placement, learning, revision, habits, coding] = await Promise.all([
     getPlacementSummary(userId, today),
     getLearningSummary(userId),
     getRevisionSummary(userId, today),
     getHabitSummary(user, today),
+    getCodingSummary(userId),
   ]);
-  return { ...placement, learning, revision, habits };
+  return { ...placement, learning, revision, habits, coding };
 }
 
 async function getPlacementSummary(userId, today) {

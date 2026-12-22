@@ -14,6 +14,7 @@ const empty = {
   upcomingDeadlines: [], upcomingInterviews: [], recentActivity: [],
   learning: { totals: { resources: 0, completed: 0, inProgress: 0 }, recentlyCompleted: [] },
   revision: { totals: { pending: 0, upcoming: 0, overdue: 0 }, upcoming: [], overdue: [] },
+  coding: { github: null, leetcode: null },
 };
 
 test('a new user has an empty dashboard', async () => {

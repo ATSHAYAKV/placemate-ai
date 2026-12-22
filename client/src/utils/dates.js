@@ -15,6 +15,11 @@ export function formatDate(date) {
   return new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// For moments in time, such as the last sync: '22 Dec 2026, 10:30 am'.
+export function formatDateTime(date) {
+  return new Date(date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 // Deadlines and interview dates are plain 'YYYY-MM-DD' text without a time zone.
 export function getToday(date = new Date()) {
   const pad = (number) => String(number).padStart(2, '0');

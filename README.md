@@ -3,15 +3,17 @@
 A personal placement and productivity companion for students. It will bring job opportunities, applications,
 learning resources, habits, revision and coding progress into one place.
 
-**Status: Phase 4 (Habits and daily progress).** These work: accounts, profile editing, opportunities, the application
-tracker, the Learning Library, the Revision Planner, the Habit Tracker, and a dashboard with real data from all of them. The other modules
-are placeholders that say which phase they belong to.
+**Status: Phase 5 (Coding progress).** These work: accounts, profile editing, opportunities, the application
+tracker, the Learning Library, the Revision Planner, the Habit Tracker, Coding Progress, and a dashboard with real data from all of
+them. My Progress is a placeholder until Phase 6.
 
 - **Learning Library:** save links to videos, articles, documentation, tutorials and courses. Only the link is stored,
   never the content.
 - **Revision Planner:** give a topic a date, see what is upcoming or overdue, reschedule it, and mark it as revised.
 - **Habit Tracker:** complete daily habits in one click or log the time spent, set a daily study goal, and see streaks,
   weekly progress and a calendar. Earlier dates can be corrected; future dates cannot be filled in.
+- **Coding Progress:** your own GitHub repositories and recent public activity, and your LeetCode solved counts. See
+  [Coding Progress](#coding-progress).
 
 ## Requirements
 
@@ -37,8 +39,8 @@ Copy `.env.example` to `.env` in the project root (skip this if you already have
 
 With Atlas, also add your IP address under **Network Access**.
 
-Phases 2 to 4 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
-`resources`, `revisions`, `habits`, `habitrecords`) and its indexes when the server starts.
+Phases 2 to 5 need no new settings or packages. MongoDB creates each collection (`opportunities`, `applications`,
+`resources`, `revisions`, `habits`, `habitrecords`, `codingprofiles`) and its indexes when the server starts.
 
 ## Run
 
@@ -98,7 +100,11 @@ Set `TEST_MONGODB_URI` (without a database name) to use a different MongoDB serv
 | GET | `/api/v1/habits/week/:date` | Yes | The week (Monday to Sunday) containing that date |
 | GET | `/api/v1/habits/month/:month` | Yes | Totals for each day of a month, such as `2026-12` |
 | GET | `/api/v1/habits/stats` | Yes | Streaks, active days and this week's consistency |
-| GET | `/api/v1/dashboard?today=YYYY-MM-DD` | Yes | Placement, learning, revision and habit totals and lists |
+| GET | `/api/v1/coding` | Yes | Your saved GitHub and LeetCode progress |
+| PUT, DELETE | `/api/v1/coding/github` | Yes | Save the profile and fetch its data, or remove it |
+| POST | `/api/v1/coding/github/refresh` | Yes | Fetch the GitHub data again |
+| PUT, DELETE | `/api/v1/coding/leetcode` | Yes | Save the profile and solved counts, or remove them |
+| GET | `/api/v1/dashboard?today=YYYY-MM-DD` | Yes | Placement, learning, revision, habit and coding totals and lists |
 
 Send the token as `Authorization: Bearer <token>`. Errors look like
 `{ "error": { "message": "...", "fields": { "email": "..." } } }`.
@@ -119,6 +125,8 @@ Send the token as `Authorization: Bearer <token>`. Errors look like
 
 - Habit: `name`, `category` (any text) and `dailyTarget` in minutes (all required), `description`
 - Habit entry: `completed`, `minutes`, `note`. At least one must be filled in.
+- GitHub: `profile` (required), a username or profile link
+- LeetCode: `profile`, `easy`, `medium` and `hard` (all required)
 
 `today` is the user's own date (`YYYY-MM-DD`). Send it in the body when something is saved, and as `?today=` when reading
 habits, so the right day is used. Without it, the server uses the current UTC date.
@@ -148,6 +156,23 @@ habits, so the right day is used. Without it, the server uses the current UTC da
 - The completion date is set when a resource is completed or a topic is revised, and cleared if it is reopened.
 - Deleting an opportunity keeps its application, which has its own copy of the company and role.
 
+## Coding Progress
+
+Open **Coding Progress** in the sidebar and enter your GitHub username or profile link. There is nothing to configure: no
+token, OAuth app or `.env` setting. For LeetCode, enter your profile and copy the solved counts from your profile page.
+
+- The backend reads GitHub's official public API without a login, so private repositories never appear.
+- GitHub allows 60 such requests an hour for each IP address. One sync uses three. Data is fetched only when you save the
+  profile or press **Refresh**.
+- If a refresh fails, the earlier data and its sync date stay. If GitHub is unavailable while you save a profile, the profile
+  is saved and you can refresh later.
+- GitHub shares public activity from the last 30 days, sometimes with a delay of a few hours, and without commit messages.
+  The yearly contribution graph needs a token, so it is not included.
+- The latest 10 activities and the 100 most recently updated repositories are kept. The repository count is always complete.
+- LeetCode has no official public API. The app never contacts LeetCode and never asks for a password or cookie.
+
+`GITHUB_API_URL` exists only so the automated tests can use a stand-in for GitHub. Leave it unset.
+
 ## Restricting registration in production
 
 Sign up is open in development. When `NODE_ENV=production` it is **closed** unless `ALLOW_REGISTRATION=true`.
@@ -171,7 +196,7 @@ server/src/
   services/     The actual logic: one file per module
   middleware/   Login check, rate limit, error handling
   models/       Mongoose models
-  utils/        Validation, list filters, calendar and streak maths, ApiError
+  utils/        Validation, profile links, list filters, calendar and streak maths, ApiError
 ```
 
 A request goes: route, then middleware, then controller, then service, then model.
